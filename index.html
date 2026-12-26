@@ -446,6 +446,40 @@ video,iframe{width:100%;height:100%;object-fit:contain;border:none;background:bl
 .ch-switch.off{background:rgba(255,77,109,0.15);color:#ff8a8a;border:1px solid #ff8a8a66}
 .ch-switch.off:hover{background:#4ecca3;color:#0a1c2a;border-color:#4ecca3}
 
+/* ===== JS-märke: kanalen kräver JS-motorn (hls.js) ===== */
+.js-tag{
+  font-size:0.55rem;font-weight:800;letter-spacing:0.5px;
+  background:#ffd16633;color:#ffd166;border:1px solid #ffd16655;
+  padding:1px 6px;border-radius:10px;margin-left:5px;vertical-align:middle;
+}
+.js-tag.js-off{background:#ff4d6d33;color:#ff8a8a;border-color:#ff4d6d55}
+.channel-item.nojs{opacity:0.45}
+.channel-item.nojs:hover{opacity:0.75}
+
+/* ===== Fin radio-spelare (HLS-radio) ===== */
+.radio-disc{
+  width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#2a5a62,#0a1e26 70%);
+  border:3px solid #4ecca3;box-shadow:0 0 26px rgba(78,204,163,0.45),inset 0 0 18px rgba(0,0,0,0.7);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:18px;animation:spin-slow 6s linear infinite;
+}
+.radio-disc.paused{animation-play-state:paused}
+.radio-disc-inner{
+  width:52px;height:52px;border-radius:50%;
+  background:radial-gradient(circle,#4ecca3,#1a3a42);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;box-shadow:0 0 12px rgba(78,204,163,0.6);
+}
+.audio-visualizer.paused .audio-bar{animation-play-state:paused;opacity:0.35}
+.audio-play-btn{
+  background:linear-gradient(90deg,#2a8a68,#4ecca3);color:#04120d;
+  border:none;border-radius:40px;padding:10px 22px;
+  font-size:0.95rem;font-weight:800;cursor:pointer;margin:4px;
+  box-shadow:0 4px 14px rgba(78,204,163,0.35);transition:all 0.2s;
+}
+.audio-play-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(78,204,163,0.5)}
+
 /* ===== KATEGORI-TOGGLE (+ / −) ===== */
 .category-header {
   display: flex;
@@ -1241,12 +1275,12 @@ var karwanRaw = [
   { name: 'Kurdmax Sorani', url: 'https://karwan.tv/kurdmax-tv/', method:'iframe', color:'grey' },
 ];
 var RadioRaw = [
-  { name: 'Denge Islam',     url: 'https://radio.garden/api/ara/content/listen/E4TbbAZg/channel.mp3', method:'audio', color:'cyan' },
+  { name: 'Kurdi Radio',     url: 'https://radio.garden/api/ara/content/listen/W45sV1MN/channel.mp3', method:'audio', color:'cyan' },
   { name: 'Sunnat Radio',  url: 'https://a1.asurahosting.com:9380/radio.mp3', method:'audio', color:'cyan' },
   { name: 'DengiKurdistan',  url: 'https://a8.asurahosting.com:7730/radio.mp3', method:'hls', color:'cyan' },
   { name: 'Speda Radio',     url: 'https://radio.host247.net/spedafm', method:'audio', color:'cyan' },
+  { name: 'Denge Islam',     url: 'https://radio.garden/api/ara/content/listen/E4TbbAZg/channel.mp3', method:'audio', color:'cyan' },
   { name: 'Yagrto Radio',  url: 'https://radio.garden/api/ara/content/listen/BNUyciBD/channel.mp3', method:'hls', color:'cyan' },
-  { name: 'Kurdi Radio',     url: 'https://radio.garden/api/ara/content/listen/W45sV1MN/channel.mp3', method:'audio', color:'cyan' },
   { name: 'Derin Radio',  url: 'https://radio.garden/api/ara/content/listen/r5Cpz2Av/channel.mp3', method:'hls', color:'cyan' },
   { name: 'Ava Radio',     url: 'https://ava.holan.it.com/;?type=http&nocache=1', method:'audio', color:'cyan' },
   { name: 'Rudaw Radio',   url: 'https://radio.rudaw.net/stream/live', method:'audio', color:'cyan' },
@@ -1477,7 +1511,7 @@ function destroyPlayers(){ if(hlsInst){ try{hlsInst.destroy();}catch(e){} hlsIns
 function reload(){ if(cur) play(cur.url,cur.name,cur.method,''); }
 function fs(){ var w=document.getElementById('vwrap'); if(document.fullscreenElement){ document.exitFullscreen(); } else if(w.requestFullscreen){ w.requestFullscreen().catch(function(){}); } }
 function pip(){ var vid=document.getElementById('vplayer'); if(!vid) { alert('PiP funkar endast i Video-läge med HLS kanal'); return; } if(document.pictureInPictureElement){ document.exitPictureInPicture().catch(function(){}); } else if(vid.requestPictureInPicture){ vid.requestPictureInPicture().catch(function(){ alert('PiP stöds ej för denna kanal'); }); } else { alert('PiP stöds ej'); } }
-function toggleJSengine(){ jsEnabled=!jsEnabled; var btn=document.getElementById('jsToggleBtn'); btn.textContent=jsEnabled?'JS PÅ':'JS AV'; btn.classList.toggle('js-toggle-off', !jsEnabled); var tvBtn=document.getElementById('tvJsBtn'); if(tvBtn){ tvBtn.innerHTML=(jsEnabled?'⚡ <span>JS PÅ</span>':'⛔ <span>JS AV</span>')+' <span class="kbd">J</span>'; tvBtn.style.background=jsEnabled?'':'#3a1f24'; tvBtn.style.borderColor=jsEnabled?'':'#a05560'; } if(cur) play(cur.url,cur.name,cur.method,''); }
+function toggleJSengine(){ jsEnabled=!jsEnabled; var btn=document.getElementById('jsToggleBtn'); btn.textContent=jsEnabled?'JS PÅ':'JS AV'; btn.classList.toggle('js-toggle-off', !jsEnabled); var tvBtn=document.getElementById('tvJsBtn'); if(tvBtn){ tvBtn.innerHTML=(jsEnabled?'⚡ <span>JS PÅ</span>':'⛔ <span>JS AV</span>')+' <span class="kbd">J</span>'; tvBtn.style.background=jsEnabled?'':'#3a1f24'; tvBtn.style.borderColor=jsEnabled?'':'#a05560'; } render(curFilter); if(cur) play(cur.url,cur.name,cur.method,''); }
 function setUA(){ var sel=document.getElementById('ua-select'); currentUA=sel.value; try{ localStorage.setItem('xom_ua',currentUA);}catch(e){} if(cur) play(cur.url,cur.name,cur.method,''); }
 function openCurrentNewTab(){ if(!cur){ alert('Välj kanal först'); return; } window.open(cur.url,'_blank'); }
 function fav(url,name){ var i=-1; for(var j=0;j<favs.length;j++){ if(favs[j].url===url){ i=j; break; } } if(i>-1) favs.splice(i,1); else favs.push({url:url,name:name}); localStorage.setItem('xomfavs',JSON.stringify(favs)); render(curFilter); }
@@ -1576,8 +1610,10 @@ function toggleCategory(catId, headerEl){
 function row(ch,hideSub){
   var m=ch.method||'hls'; var active=(cur&&cur.url===ch.url)?'active':'';
   var isFav=favs.some(function(f){ return f.url===ch.url; }); var star=isFav?'★':'☆';
+  var nojs=(m==='hls' && !jsEnabled)?' nojs':'';
   var tag=''; if(!hideSub){ if(ch.proxied) tag=' <span style="font-size:0.6rem;opacity:0.9;background:#4ecca333;color:#4ecca3;padding:1px 5px;border-radius:10px;">proxy</span>'; else if(m==='iframe') tag=' <span style="font-size:0.6rem;opacity:0.7;background:#0006;padding:1px 5px;border-radius:10px;">live</span>'; else if(m==='audio') tag=' <span style="font-size:0.6rem;opacity:0.7;background:#0006;padding:1px 5px;border-radius:10px;">radio</span>'; else if(m==='external') tag=' <span style="font-size:0.6rem;opacity:0.7;background:#0006;padding:1px 5px;border-radius:10px;">extern</span>'; }
-  return '<div class="channel-item '+ch.color+' '+active+'" data-url="'+escapeHtml(ch.url)+'" data-name="'+escapeHtml(ch.name)+'" data-method="'+m+'" data-proxied="'+(ch.proxied?'1':'0')+'"><span>'+escapeHtml(ch.name)+tag+'</span><span><button class="ch-switch on" title="Klicka för OFF – kanalen tas bort till Borttagna" onclick="event.stopPropagation();removeChannel(\''+escapeHtml(ch.url)+'\')">ON</button><button class="fav-btn '+(isFav?'is-fav':'')+'" onclick="event.stopPropagation();fav(\''+escapeHtml(ch.url)+'\',\''+escapeHtml(ch.name)+'\')">'+star+'</button></span></div>';
+  var jsTag=(m==='hls')?' <span class="js-tag'+(jsEnabled?'':' js-off')+'" title="Kräver JS-motorn (hls.js)">JS</span>':'';
+  return '<div class="channel-item '+ch.color+' '+active+nojs+'" data-url="'+escapeHtml(ch.url)+'" data-name="'+escapeHtml(ch.name)+'" data-method="'+m+'" data-proxied="'+(ch.proxied?'1':'0')+'"><span>'+escapeHtml(ch.name)+tag+jsTag+'</span><span><button class="ch-switch on" title="Klicka för OFF – kanalen tas bort till Borttagna" onclick="event.stopPropagation();removeChannel(\''+escapeHtml(ch.url)+'\')">ON</button><button class="fav-btn '+(isFav?'is-fav':'')+'" onclick="event.stopPropagation();fav(\''+escapeHtml(ch.url)+'\',\''+escapeHtml(ch.name)+'\')">'+star+'</button></span></div>';
 }
 function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function attachChannelEvents(){ var items=document.querySelectorAll('.channel-item'); for(var i=0;i<items.length;i++){ items[i].addEventListener('click', function(){ play(this.dataset.url,this.dataset.name,this.dataset.method,this.dataset.proxied==='1'); }); } }
@@ -1605,17 +1641,18 @@ function renderAudioOnlyPlayer(url, name){
   var wrap=document.getElementById('vwrap');
   wrap.innerHTML=
     '<div class="audio-only-player">'+
-      '<div class="audio-only-icon">💿</div>'+
+      '<div class="radio-disc" id="radioDisc"><div class="radio-disc-inner">🎵</div></div>'+
       '<div class="audio-only-name">'+escapeHtml(name)+'</div>'+
-      '<div class="audio-only-label">LJUD-LÄGE · HLS STREAM</div>'+
-      '<div class="audio-visualizer">'+
+      '<div class="audio-only-label">LIVE · RADIO · HLS</div>'+
+      '<div class="audio-visualizer" id="audioViz">'+
         '<div class="audio-bar"></div><div class="audio-bar"></div><div class="audio-bar"></div>'+
         '<div class="audio-bar"></div><div class="audio-bar"></div><div class="audio-bar"></div>'+
         '<div class="audio-bar"></div><div class="audio-bar"></div><div class="audio-bar"></div>'+
         '<div class="audio-bar"></div>'+
       '</div>'+
       '<div class="audio-only-controls">'+
-        '<div class="audio-vol-wrap">🔊 <input type="range" id="audioVolSlider" min="0" max="1" step="0.05" value="1"></div>'+
+        '<button class="audio-play-btn" id="audioPlayBtn">⏸ Pausa</button>'+
+        '<div class="audio-vol-wrap"><span id="audioVolIcon">🔊</span> <input type="range" id="audioVolSlider" min="0" max="1" step="0.05" value="1"></div>'+
         '<div class="audio-info-badge" id="audioStatusBadge">Ansluter...</div>'+
       '</div>'+
       '<video id="vplayer" style="display:none;" autoplay></video>'+
@@ -1624,15 +1661,40 @@ function renderAudioOnlyPlayer(url, name){
   var vid=document.getElementById('vplayer');
   var badge=document.getElementById('audioStatusBadge');
   var volSlider=document.getElementById('audioVolSlider');
-  volSlider.addEventListener('input', function(){ if(vid) vid.volume=parseFloat(volSlider.value); });
+  var volIcon=document.getElementById('audioVolIcon');
+  var playBtn=document.getElementById('audioPlayBtn');
+  var disc=document.getElementById('radioDisc');
+  var viz=document.getElementById('audioViz');
+  function setPlayingUI(playing){
+    playBtn.textContent = playing ? '⏸ Pausa' : '▶ Play';
+    disc.classList.toggle('paused', !playing);
+    viz.classList.toggle('paused', !playing);
+  }
+  volSlider.addEventListener('input', function(){
+    if(vid){ vid.volume=parseFloat(volSlider.value); vid.muted=false; }
+    volIcon.textContent = vid && vid.volume===0 ? '🔇' : (vid && vid.volume<0.5 ? '🔉' : '🔊');
+  });
+  volIcon.style.cursor='pointer';
+  volIcon.addEventListener('click', function(){
+    if(!vid) return;
+    vid.muted=!vid.muted;
+    volIcon.textContent = vid.muted ? '🔇' : (vid.volume<0.5 ? '🔉' : '🔊');
+  });
+  playBtn.addEventListener('click', function(){
+    if(!vid) return;
+    if(vid.paused){ vid.play().catch(function(){}); setPlayingUI(true); }
+    else { vid.pause(); setPlayingUI(false); }
+  });
+  vid.addEventListener('playing', function(){ setPlayingUI(true); });
+  vid.addEventListener('pause', function(){ setPlayingUI(false); });
   if(typeof Hls!=='undefined' && Hls.isSupported() && jsEnabled){
     hlsInst=new Hls({enableWorker:false});
     hlsInst.loadSource(url);
     hlsInst.attachMedia(vid);
     hlsInst.on(Hls.Events.MANIFEST_PARSED, function(){ vid.play().catch(function(){ badge.textContent='Tryck Play i webbläsaren'; }); badge.textContent='LIVE · Spelar'; });
-    hlsInst.on(Hls.Events.ERROR, function(ev,d){ if(d.fatal){ badge.textContent='Fel - försöker igen...'; if(d.type===Hls.ErrorTypes.NETWORK_ERROR) setTimeout(function(){ if(hlsInst) hlsInst.startLoad(); },2000); else if(d.type===Hls.ErrorTypes.MEDIA_ERROR) setTimeout(function(){ if(hlsInst){ hlsInst.recoverMediaError(); hlsInst.startLoad(); vid.play().catch(function(){}); } },1000); else destroyPlayers(); } });
+    hlsInst.on(Hls.Events.ERROR, function(ev,d){ if(d.fatal){ badge.textContent='Fel - försöker igen...'; if(d.type===Hls.ErrorTypes.NETWORK_ERROR) setTimeout(function(){ if(hlsInst) hlsInst.startLoad(); },2000); else if(d.type===Hls.ErrorTypes.MEDIA_ERROR) setTimeout(function(){ if(hlsInst){ hlsInst.recoverMediaError(); hlsInst.startLoad(); vid.play().catch(function(){}); } },1000); else { destroyPlayers(); badge.textContent='Kunde inte spela'; setPlayingUI(false); } } });
   } else {
-    vid.src=url; vid.play().catch(function(){ badge.textContent='Kunde inte spela'; }); badge.textContent='LIVE';
+    vid.src=url; vid.play().catch(function(){ badge.textContent='Kunde inte spela'; setPlayingUI(false); }); badge.textContent='LIVE';
   }
 }
 
@@ -2473,6 +2535,7 @@ function tvTagFor(ch){
   if(m==='audio') return 'radio';
   if(m==='iframe') return 'live';
   if(m==='external') return 'extern';
+  if(m==='hls') return jsEnabled?'':'js av';
   if(ch.proxied) return 'proxy';
   return '';
 }
