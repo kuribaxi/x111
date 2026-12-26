@@ -433,9 +433,18 @@ video,iframe{width:100%;height:100%;object-fit:contain;border:none;background:bl
 .close-btn{display:none;position:fixed;top:18px;right:18px;z-index:1001;background:#dc3545;color:white;border:none;padding:9px 18px;border-radius:40px;cursor:pointer;font-weight:bold}
 .js-toggle-off{background:#c95a2e!important}
 
-/* ===== BORTTAGNA KANALER ===== */
-.del-btn{background:none;border:none;color:#ff8a8a;cursor:pointer;font-size:1rem;margin-left:6px;padding:0;line-height:1}
-.del-btn:hover{color:#ff4d6d;transform:scale(1.2)}
+/* ===== PÅ/AV-brytare för kanaler (AV = ta bort till Borttagna) ===== */
+.ch-switch{
+  background:none;border:none;cursor:pointer;
+  font-size:0.62rem;font-weight:800;letter-spacing:1px;
+  padding:3px 9px;border-radius:20px;margin-left:8px;
+  line-height:1.4;transition:all 0.2s;text-transform:uppercase;
+  font-family:inherit;
+}
+.ch-switch.on{background:rgba(78,204,163,0.25);color:#4ecca3;border:1px solid #4ecca3}
+.ch-switch.on:hover{background:#ff4d6d;color:#fff;border-color:#ff4d6d}
+.ch-switch.off{background:rgba(255,77,109,0.15);color:#ff8a8a;border:1px solid #ff8a8a66}
+.ch-switch.off:hover{background:#4ecca3;color:#0a1c2a;border-color:#4ecca3}
 
 /* ===== KATEGORI-TOGGLE (+ / −) ===== */
 .category-header {
@@ -1232,14 +1241,13 @@ var karwanRaw = [
   { name: 'Kurdmax Sorani', url: 'https://karwan.tv/kurdmax-tv/', method:'iframe', color:'grey' },
 ];
 var RadioRaw = [
-  { name: 'Denge Islam',     url: 'https://radio.garden/api/ara/content/listen/E4TbbAZg/channel.mp3', method:'audio', color:'cyan' },
-  { name: 'Sunnat Radio',  url: 'https://a1.asurahosting.com:9380/radio.mp3', method:'audio', color:'cyan' },
-  { name: 'Mihrab Radio',  url: 'https://radio.garden/api/ara/content/listen/fiO9aBTD/channel.mp3', method:'audio', color:'cyan' },
-  { name: 'Yagrto Radio',  url: 'https://radio.garden/api/ara/content/listen/BNUyciBD/channel.mp3', method:'hls', color:'cyan' },
-  { name: 'Speda Radio',     url: 'https://radio.host247.net/spedafm', method:'audio', color:'cyan' },
   { name: 'Kurdi Radio',     url: 'https://radio.garden/api/ara/content/listen/W45sV1MN/channel.mp3', method:'audio', color:'cyan' },
+  { name: 'Sunnat Radio',  url: 'https://a1.asurahosting.com:9380/radio.mp3', method:'audio', color:'cyan' },
   { name: 'DengiKurdistan',  url: 'https://a8.asurahosting.com:7730/radio.mp3', method:'hls', color:'cyan' },
-   { name: 'Derin Radio',  url: 'https://radio.garden/api/ara/content/listen/r5Cpz2Av/channel.mp3', method:'hls', color:'cyan' },
+  { name: 'Speda Radio',     url: 'https://radio.host247.net/spedafm', method:'audio', color:'cyan' },
+  { name: 'Denge Islam',     url: 'https://radio.garden/api/ara/content/listen/E4TbbAZg/channel.mp3', method:'audio', color:'cyan' },
+  { name: 'Yagrto Radio',  url: 'https://radio.garden/api/ara/content/listen/BNUyciBD/channel.mp3', method:'hls', color:'cyan' },
+  { name: 'Derin Radio',  url: 'https://radio.garden/api/ara/content/listen/r5Cpz2Av/channel.mp3', method:'hls', color:'cyan' },
   { name: 'Ava Radio',     url: 'https://ava.holan.it.com/;?type=http&nocache=1', method:'audio', color:'cyan' },
   { name: 'Rudaw Radio',   url: 'https://radio.rudaw.net/stream/live', method:'audio', color:'cyan' },
   { name: 'Khak Radio', url: 'http://siliconvalley.servep2p.com:8000/khakfm', method:'audio', color:'cyan' },
@@ -1321,7 +1329,6 @@ function removeChannel(url){
   render(curFilter); renderTvTabs();
   if(document.body.classList.contains('tv-overlay-open')) renderTvOverlay();
   listDialogRefresh();
-  alert('"'+meta.name+'" är borttagen från alla listor. Hitta den under 🗑 Borttagna när den fungerar igen.');
 }
 
 function restoreChannel(url){
@@ -1507,13 +1514,13 @@ function render(filter){
     if(!removed.length){
       html='<div class="category-title">🗑 Borttagna</div><div class="error-msg">Inga borttagna kanaler</div>';
     } else {
-      html='<div class="category-title">🗑 Borttagna ('+removed.length+') – tryck ♻️ för att återställa</div>'+
+      html='<div class="category-title">🗑 Borttagna ('+removed.length+') – tryck PÅ för att återställa</div>'+
         removed.map(function(r){
           return '<div class="channel-item grey" data-url="'+escapeHtml(r.url)+'">'+
             '<span>'+escapeHtml(r.name)+' <span style="font-size:0.6rem;opacity:0.7">('+(r.cat||'?')+')</span></span>'+
             '<span>'+
               '<button class="fav-btn" title="Spela nu (testa om den funkar)" onclick="event.stopPropagation();play(\''+escapeHtml(r.url)+'\',\''+escapeHtml(r.name)+'\',\''+(r.method||'hls')+'\','+(r.proxied?'true':'false')+')">▶</button>'+
-              '<button class="del-btn" title="Återställ till '+escapeHtml(r.cat||'listan')+'" onclick="restoreChannel(\''+escapeHtml(r.url)+'\')">♻️</button>'+
+              '<button class="ch-switch off" title="Sätt PÅ – kanalen flyttas tillbaka till sina listor" onclick="restoreChannel(\''+escapeHtml(r.url)+'\')">OFF</button>'+
             '</span></div>';
         }).join('');
     }
@@ -1570,7 +1577,7 @@ function row(ch,hideSub){
   var m=ch.method||'hls'; var active=(cur&&cur.url===ch.url)?'active':'';
   var isFav=favs.some(function(f){ return f.url===ch.url; }); var star=isFav?'★':'☆';
   var tag=''; if(!hideSub){ if(ch.proxied) tag=' <span style="font-size:0.6rem;opacity:0.9;background:#4ecca333;color:#4ecca3;padding:1px 5px;border-radius:10px;">proxy</span>'; else if(m==='iframe') tag=' <span style="font-size:0.6rem;opacity:0.7;background:#0006;padding:1px 5px;border-radius:10px;">live</span>'; else if(m==='audio') tag=' <span style="font-size:0.6rem;opacity:0.7;background:#0006;padding:1px 5px;border-radius:10px;">radio</span>'; else if(m==='external') tag=' <span style="font-size:0.6rem;opacity:0.7;background:#0006;padding:1px 5px;border-radius:10px;">extern</span>'; }
-  return '<div class="channel-item '+ch.color+' '+active+'" data-url="'+escapeHtml(ch.url)+'" data-name="'+escapeHtml(ch.name)+'" data-method="'+m+'" data-proxied="'+(ch.proxied?'1':'0')+'"><span>'+escapeHtml(ch.name)+tag+'</span><span><button class="del-btn" title="Ta bort (fungerar ej)" onclick="event.stopPropagation();if(confirm(\'Ta bort '+escapeHtml(ch.name)+'? Den sparas under Borttagna.\'))removeChannel(\''+escapeHtml(ch.url)+'\')">✕</button><button class="fav-btn '+(isFav?'is-fav':'')+'" onclick="event.stopPropagation();fav(\''+escapeHtml(ch.url)+'\',\''+escapeHtml(ch.name)+'\')">'+star+'</button></span></div>';
+  return '<div class="channel-item '+ch.color+' '+active+'" data-url="'+escapeHtml(ch.url)+'" data-name="'+escapeHtml(ch.name)+'" data-method="'+m+'" data-proxied="'+(ch.proxied?'1':'0')+'"><span>'+escapeHtml(ch.name)+tag+'</span><span><button class="ch-switch on" title="Klicka för OFF – kanalen tas bort till Borttagna" onclick="event.stopPropagation();removeChannel(\''+escapeHtml(ch.url)+'\')">ON</button><button class="fav-btn '+(isFav?'is-fav':'')+'" onclick="event.stopPropagation();fav(\''+escapeHtml(ch.url)+'\',\''+escapeHtml(ch.name)+'\')">'+star+'</button></span></div>';
 }
 function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function attachChannelEvents(){ var items=document.querySelectorAll('.channel-item'); for(var i=0;i<items.length;i++){ items[i].addEventListener('click', function(){ play(this.dataset.url,this.dataset.name,this.dataset.method,this.dataset.proxied==='1'); }); } }
