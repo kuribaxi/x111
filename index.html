@@ -1234,8 +1234,9 @@ var karwanRaw = [
 var RadioRaw = [
   { name: 'Kurdi Radio',     url: 'https://radio.garden/api/ara/content/listen/W45sV1MN/channel.mp3', method:'audio', color:'cyan' },
   { name: 'Sunnat Radio',  url: 'https://a1.asurahosting.com:9380/radio.mp3', method:'audio', color:'cyan' },
-  { name: 'DengiKurdistan',  url: 'https://a8.asurahosting.com:7730/radio.mp3', method:'hls', color:'cyan' },
+  { name: 'Mihrab Radio',  url: 'https://radio.garden/api/ara/content/listen/fiO9aBTD/channel.mp3', method:'audio', color:'cyan' },
   { name: 'Speda Radio',     url: 'https://radio.host247.net/spedafm', method:'audio', color:'cyan' },
+  { name: 'DengiKurdistan',  url: 'https://a8.asurahosting.com:7730/radio.mp3', method:'hls', color:'cyan' },
   { name: 'Denge Islam',     url: 'https://radio.garden/api/ara/content/listen/E4TbbAZg/channel.mp3', method:'audio', color:'cyan' },
   { name: 'Yagrto Radio',  url: 'https://radio.garden/api/ara/content/listen/BNUyciBD/channel.mp3', method:'hls', color:'cyan' },
   { name: 'Derin Radio',  url: 'https://radio.garden/api/ara/content/listen/r5Cpz2Av/channel.mp3', method:'hls', color:'cyan' },
@@ -1286,22 +1287,41 @@ try{ removed=JSON.parse(localStorage.getItem('xom_removed')||'[]'); }catch(e){ r
 function saveRemoved(){ try{ localStorage.setItem('xom_removed', JSON.stringify(removed)); }catch(e){} }
 
 function removeChannel(url){
-  var cat=null, idx=-1, meta=null;
+  var cat=null, meta=null, found=0;
+  /* Ta bort från ALLA kategorier (kanalen kan finnas på flera ställen) */
   Object.keys(channels).forEach(function(k){
-    for(var i=0;i<channels[k].length;i++){
-      if(channels[k][i].url===url){ cat=k; idx=i; meta=channels[k][i]; break; }
+    for(var i=channels[k].length-1;i>=0;i--){
+      if(channels[k][i].url===url){
+        if(cat===null){ cat=k; meta=channels[k][i]; }
+        channels[k].splice(i,1);
+        found++;
+      }
     }
   });
-  if(cat===null){ alert('Kanalen hittades inte i listorna.'); return; }
-  channels[cat].splice(idx,1);
+  /* Ta bort även från egna listor ("Mina listor") och kom ihåg vilka */
+  var inLists=[];
+  lists.forEach(function(g){
+    for(var i=g.items.length-1;i>=0;i--){
+      if(g.items[i].url===url){ inLists.push(g.id); g.items.splice(i,1); }
+    }
+  });
+  if(found>0) saveLists();
+  if(cat===null){
+    /* Fan inte i huvudlistorna – kanske bara i en egen lista */
+    if(inLists.length===0){ alert('Kanalen hittades inte i listorna.'); return; }
+    meta = { name:'(okänd kanal)', url:url, method:'hls', proxied:false, color:'grey' };
+  }
   removed = removed.filter(function(r){ return r.url!==url; });
   removed.push({ name:meta.name, url:meta.url, method:meta.method||'hls',
-    proxied:!!meta.proxied, color:meta.color||'teal', cat:cat,
+    proxied:!!meta.proxied, color:meta.color||'teal', cat:cat||'heval',
+    listsIn:inLists,
     removedAt:new Date().toISOString() });
   saveRemoved();
   if(cur && cur.url===url) cur=null;
   render(curFilter); renderTvTabs();
-  alert('"'+meta.name+'" är borttagen. Hitta den under 🗑 Borttagna när den fungerar igen.');
+  if(document.body.classList.contains('tv-overlay-open')) renderTvOverlay();
+  listDialogRefresh();
+  alert('"'+meta.name+'" är borttagen från alla listor. Hitta den under 🗑 Borttagna när den fungerar igen.');
 }
 
 function restoreChannel(url){
@@ -1309,10 +1329,19 @@ function restoreChannel(url){
   for(var j=0;j<removed.length;j++){ if(removed[j].url===url){ i=j; break; } }
   if(i<0) return;
   var r=removed[i];
-  if(!channels[r.cat]) channels[r.cat]=[];
-  channels[r.cat].push({ name:r.name, url:r.url, method:r.method, proxied:r.proxied, color:r.color });
+  /* Lägg tillbaka i huvudkategorin (om den inte redan finns där) */
+  if(r.cat && channels[r.cat] && !channels[r.cat].some(function(c){ return c.url===url; })){
+    channels[r.cat].push({ name:r.name, url:r.url, method:r.method, proxied:r.proxied, color:r.color });
+  }
+  /* Lägg tillbaka i de egna listor som kanalen var med i */
+  (r.listsIn||[]).forEach(function(lid){
+    var g = lists.find(function(l){ return l.id===lid; });
+    if(g && !g.items.some(function(c){ return c.url===url; })){
+      g.items.push({ name:r.name, url:r.url, method:r.method||'hls', proxied:!!r.proxied });
+    }
+  });
   removed.splice(i,1);
-  saveRemoved();
+  saveRemoved(); saveLists();
   render(curFilter); renderTvTabs();
   if(document.body.classList.contains('tv-overlay-open')) renderTvOverlay();
 }
